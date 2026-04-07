@@ -1,5 +1,6 @@
 use std::net::{TcpListener, TcpStream};
 use std::io::{BufReader, prelude::*};
+use std::fs;
 
 fn main() {
     let listener = TcpListener::bind("127.0.0.1:7878").unwrap();
@@ -19,9 +20,11 @@ fn handle_connection(mut stream: TcpStream) {
         .take_while(|line| !line.is_empty())
         .collect();
 
-    println!("Request: {http_req:#?}");
+    let http_status = "HTTP/1.1 200 OK";
+    let contents = fs::read_to_string("hello.html").unwrap();
+    let length = contents.len();
 
-    let respose = "HTTP/1.1 200 OK\r\n\r\n";
+    let respose = format!("{http_status}\r\nContent-Length: {length}\r\n\r\n{contents}");
 
     stream.write_all(respose.as_bytes()).unwrap();    
 }
